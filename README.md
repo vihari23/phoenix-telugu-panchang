@@ -44,7 +44,7 @@ Example public opt-in configuration (not enabled by default):
 - Coordinates: Phoenix, AZ (33.4484, -112.0740), elevation approximately 331 m
 - Timezone: `America/Phoenix` — no DST
 - Lunar calendar: Telugu Amanta, Drik Ganita engine
-- Rolling date coverage: current month through month +17, regenerated monthly
+- Rolling date coverage: current month through month +17, regenerated monthly (1st of the month), with a weekly Monday backup run
 - **Every event** in the public full Panchang, festivals, and observances ICS feeds is scheduled **8:00–9:00 AM Phoenix time**, never all-day. Optional published personal-tithi ICS events are normalized the same way.
 - Titles, descriptions, original event identifiers and Panchang details are preserved during timing normalization.
 - The daily event contains tithi, nakshatra and yoga in the title, with masam, paksha, timing details and festivals in the description. The 8:00–9:00 AM calendar slot is only for display, **not** the actual tithi or puja time.

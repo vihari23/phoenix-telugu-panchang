@@ -47,7 +47,12 @@ def convert_ics_to_timed(path: Path) -> int:
     source_summaries = [str(event.get("SUMMARY", "")) for event in events]
     source_descriptions = [str(event.get("DESCRIPTION", "")) for event in events]
 
+    # RFC 5545 requires DTSTAMP on every VEVENT; the upstream engine omits it.
+    # Use one generation timestamp per run and keep any existing value.
+    generated = datetime.now(timezone.utc).replace(microsecond=0)
     for event in events:
+        if "DTSTAMP" not in event:
+            event.add("dtstamp", generated)
         original = event.decoded("DTSTART")
         day = _phoenix_day(original)
         # Drop any mutually exclusive duration so DTSTART+DTEND is canonical.
@@ -71,6 +76,8 @@ def convert_ics_to_timed(path: Path) -> int:
         raise ValueError(f"Event descriptions changed in {path.name}")
 
     for event in after:
+        if "DTSTAMP" not in event:
+            raise ValueError(f"VEVENT without DTSTAMP in {path.name}")
         start = event.decoded("DTSTART")
         end = event.decoded("DTEND")
         if not isinstance(start, datetime) or not isinstance(end, datetime):

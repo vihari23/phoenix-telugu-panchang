@@ -6,6 +6,9 @@ on:
   schedule:
     # 1st of every month at 07:00 Phoenix time (MST).
     - cron: '0 14 1 * *'
+    # Weekly backup (Mondays 07:17 Phoenix) so a failed monthly run
+    # is retried within days instead of waiting a month.
+    - cron: '17 14 * * 1'
   workflow_dispatch:
 
 permissions:

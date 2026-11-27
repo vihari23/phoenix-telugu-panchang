@@ -14,7 +14,7 @@ from normalize_timed_events import convert_ics_to_timed, normalize_ics_directory
 PHOENIX = ZoneInfo("America/Phoenix")
 
 
-def write_fixture(path: Path, start: date | datetime, name: str = "Telugu festival") -> None:
+def write_fixture(path: Path, start: date | datetime, name: str = "Telugu festival", stamp: bool = True) -> None:
     calendar = Calendar()
     calendar.add("version", "2.0")
     calendar.add("prodid", "-//Phoenix Timed ICS Test//EN")
@@ -22,7 +22,8 @@ def write_fixture(path: Path, start: date | datetime, name: str = "Telugu festiv
     item.add("uid", f"stable-{name.replace(' ', '-')}@phoenix.example")
     item.add("summary", name)
     item.add("description", "A tithi and nakshatra description with timing details")
-    item.add("dtstamp", datetime(2026, 11, 12, tzinfo=timezone.utc))
+    if stamp:
+        item.add("dtstamp", datetime(2026, 11, 12, tzinfo=timezone.utc))
     item.add("dtstart", start)
     if isinstance(start, datetime):
         item.add("dtend", start + timedelta(hours=2))
@@ -44,6 +45,20 @@ class TimedPhoenixTest(unittest.TestCase):
             self.assertEqual(str(event.get("SUMMARY")), "Telugu festival")
             self.assertEqual(str(event.get("UID")), "stable-Telugu-festival@phoenix.example")
             self.assertIn("nakshatra", str(event.get("DESCRIPTION")))
+
+    def test_missing_dtstamp_is_added_and_existing_kept(self):
+        with TemporaryDirectory() as temp:
+            missing = Path(temp) / "phoenix-drik.ics"
+            write_fixture(missing, date(2027, 1, 14), stamp=False)
+            before = datetime.now(timezone.utc).replace(microsecond=0)
+            convert_ics_to_timed(missing)
+            event = Calendar.from_ical(missing.read_bytes()).walk("VEVENT")[0]
+            self.assertGreaterEqual(event.decoded("DTSTAMP"), before)
+            kept = Path(temp) / "phoenix-drik-festivals.ics"
+            write_fixture(kept, date(2027, 1, 14))
+            convert_ics_to_timed(kept)
+            event = Calendar.from_ical(kept.read_bytes()).walk("VEVENT")[0]
+            self.assertEqual(event.decoded("DTSTAMP"), datetime(2026, 11, 12, tzinfo=timezone.utc))
 
     def test_existing_timed_event_resets_to_phoenix_8am(self):
         with TemporaryDirectory() as temp:
